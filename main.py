@@ -5,7 +5,10 @@ Writes one tagline for Nightshift to /output/entry.txt (or
 $MAKEFUN_OUTPUT_DIR/entry.txt when that is set). Deterministic: the
 same text on every run. No network, no randomness, no clock, no
 environment-dependent behaviour — the text that gets judged is
-always exactly the text written here.
+always exactly the text written here. Before writing it checks
+the gate itself (1–100 characters, under 15 words, not only
+whitespace, a single line with no line breaks), then reads the
+file back and refuses to finish unless it matches byte for byte.
 
 The tagline (14 words, 91 characters, one line):
 
@@ -38,12 +41,14 @@ def main() -> None:
         )
     if not text.strip():
         raise SystemExit("entry text must not be only whitespace")
-    if "\n" in text:
+    if "\n" in text or "\r" in text:
         raise SystemExit("entry text must be a single line")
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / "entry.txt"
     out_path.write_text(text, encoding="utf-8")
+    if out_path.read_text(encoding="utf-8") != text:
+        raise SystemExit("entry text read back differs from what was written")
     print(f"wrote {len(text)} characters to {out_path}")
 
 

@@ -24,7 +24,8 @@ two-beat sentence a person can say out loud.
 `/output/entry.txt`. It needs no network and nothing varies between
 runs, so the judged text is always the same text. Before writing it
 checks the gate itself: 1–100 characters, under 15 words, not only
-whitespace, a single line.
+whitespace, a single line with no line breaks — then reads the file
+back and refuses to finish unless it matches exactly.
 
 ## Verification
 
